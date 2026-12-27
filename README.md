@@ -129,7 +129,7 @@ The database stores:
 
 ## Project Links
 
-- Deployed Application: [Add Deployment URL]
+- Deployed Application: https://learnwise-ai-hl4v.onrender.com
 - Demo Video: [Add Demo Video URL]
 
 
