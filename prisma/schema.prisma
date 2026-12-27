@@ -1,0 +1,182 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  INSTRUCTOR
+  STUDENT
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum QuestionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AssessmentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  EXPIRED
+}
+
+model User {
+  id            String       @id @default(cuid())
+  name          String
+  email         String       @unique
+  passwordHash  String
+  role          Role
+  active        Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  enrollments   Enrollment[]
+  taughtCourses Course[]     @relation("InstructorCourses")
+  attempts      Attempt[]
+  materials     Material[]   @relation("UploadedMaterials")
+}
+
+model AssessmentQuestion {
+  id           String     @id @default(cuid())
+  assessmentId String
+  questionId   String
+  marks        Float      @default(1)
+  assessment   Assessment @relation(fields: [assessmentId], references: [id])
+  question     Question   @relation(fields: [questionId], references: [id])
+
+  @@unique([assessmentId, questionId])
+}
+
+model Attempt {
+  id           String          @id @default(cuid())
+  assessmentId String
+  studentId    String
+  startedAt    DateTime        @default(now())
+  endsAt       DateTime
+  submittedAt  DateTime?
+  status       AttemptStatus   @default(IN_PROGRESS)
+  score        Float?
+  percentage   Float?
+  passed       Boolean?
+  assessment   Assessment      @relation(fields: [assessmentId], references: [id])
+  student      User            @relation(fields: [studentId], references: [id])
+  answers      AttemptAnswer[]
+
+  @@unique([assessmentId, studentId])
+}
+
+model AttemptAnswer {
+  id           String  @id @default(cuid())
+  attemptId    String
+  questionId   String
+  selected     Int
+  isCorrect    Boolean
+  marksAwarded Float
+  attempt      Attempt @relation(fields: [attemptId], references: [id])
+
+  @@unique([attemptId, questionId])
+}
+
+model Recommendation {
+  id        String   @id @default(cuid())
+  studentId String
+  courseId  String
+  topic     String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([studentId, courseId])
+}
+
+model Course {
+  id           String       @id @default(cuid())
+  title        String
+  code         String       @unique
+  description  String
+  instructorId String
+  instructor   User         @relation("InstructorCourses", fields: [instructorId], references: [id])
+  enrollments  Enrollment[]
+  materials    Material[]
+  topics       Topic[]
+  assessments  Assessment[]
+  createdAt    DateTime     @default(now())
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  studentId String
+  courseId  String
+  student   User     @relation(fields: [studentId], references: [id])
+  course    Course   @relation(fields: [courseId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([studentId, courseId])
+}
+
+model Topic {
+  id        String     @id @default(cuid())
+  name      String
+  courseId  String
+  course    Course     @relation(fields: [courseId], references: [id])
+  questions Question[]
+
+  @@unique([name, courseId])
+}
+
+model Material {
+  id           String   @id @default(cuid())
+  title        String
+  description  String?
+  fileUrl      String
+  mimeType     String?
+  courseId     String
+  uploadedById String
+  course       Course   @relation(fields: [courseId], references: [id])
+  uploadedBy   User     @relation("UploadedMaterials", fields: [uploadedById], references: [id])
+  createdAt    DateTime @default(now())
+}
+
+model Question {
+  id              String               @id @default(cuid())
+  prompt          String
+  options         Json
+  correctAnswer   Int
+  explanation     String?
+  difficulty      Difficulty
+  topicId         String
+  topic           Topic                @relation(fields: [topicId], references: [id])
+  status          QuestionStatus       @default(PENDING)
+  source          String               @default("AI")
+  assessmentItems AssessmentQuestion[]
+  createdAt       DateTime             @default(now())
+}
+
+model Assessment {
+  id              String               @id @default(cuid())
+  title           String
+  description     String?
+  durationMinutes Int
+  passingMarks    Float
+  totalMarks      Float
+  status          AssessmentStatus     @default(DRAFT)
+  courseId        String
+  course          Course               @relation(fields: [courseId], references: [id])
+  questions       AssessmentQuestion[]
+  attempts        Attempt[]
+  createdAt       DateTime             @default(now())
+}
