@@ -133,15 +133,9 @@ The database stores:
 
 ## Project Links
 
-- GitHub Repository: [Add GitHub URL]
 - Deployed Application: [Add Deployment URL]
 - Demo Video: [Add Demo Video URL]
 
-## Developer Information
-
-- Full Name: [Your Full Name]
-- Roll Number: [Your Roll Number]
-- Institution: [Your Institution Name]
 
 ## AI Usage Declaration
 
