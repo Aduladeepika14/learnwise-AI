@@ -121,14 +121,10 @@ The database stores:
 - Uploaded learning materials use local storage in the current development version.
 - AI question generation requires a valid Gemini API key.
 - The application requires PostgreSQL to operate.
-- Some advanced reporting and analytics features are not implemented.
 
 ## Future Enhancements
 
-- Cloud-based file storage.
-- Advanced student performance analytics.
 - More assessment question types.
-- Improved course recommendations.
 - Downloadable performance reports.
 
 ## Project Links
