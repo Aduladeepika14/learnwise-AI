@@ -130,7 +130,7 @@ The database stores:
 ## Project Links
 
 - Deployed Application: https://learnwise-ai-hl4v.onrender.com
-- Demo Video: [Add Demo Video URL]
+- Demo Video: https://youtu.be/IMyJadLc67M
 
 
 ## AI Usage Declaration
